@@ -12,6 +12,7 @@ class ScheduledFault:
 
     fault_type: str
     trigger_at_sec: float
+    severity_override: Optional[str] = None
 
 
 @dataclass(frozen=True)

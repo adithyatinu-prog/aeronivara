@@ -23,7 +23,7 @@ from app.detection.detector import AbnormalConditionDetector
 from app.knowledge_base.kb import EmergencyKnowledgeBase
 from app.pilot_monitor.monitor import PilotMonitor
 from app.prediction.engine import PredictiveAnalysisEngine
-from app.simulation.base import FAULT_CATALOG, SCENARIOS, FlightSimulatorAdapter
+from app.simulation.base import FAULT_CATALOG, SCENARIOS, FlightSimulatorAdapter, ScenarioDefinition
 from app.simulation.deterministic_sim import DeterministicFlightSimulator
 from app.simulation.jsbsim_adapter import JSBSimFlightSimulator, is_jsbsim_available
 from app.telemetry.processor import TelemetryProcessor
@@ -59,6 +59,8 @@ class SimulationManager:
         self._recorded_fault_ids: set[str] = set()
         self._last_pilot_alert: bool = False
         self._ollama_available: bool = False
+        self._custom_scenarios: Dict[str, ScenarioDefinition] = {}
+        self._severity_overrides: Dict[str, str] = {}
 
         self.latest_frame: TelemetryFrame
         self.latest_correlation: CorrelationReport
@@ -100,16 +102,39 @@ class SimulationManager:
         self._timeline.append(ev)
         self.db.save_timeline_event(self.session_id, ev)
 
+    def register_custom_scenario(self, scenario: ScenarioDefinition) -> None:
+        self._custom_scenarios[scenario.scenario_id] = scenario
+
+    def delete_custom_scenario(self, scenario_id: str) -> bool:
+        return self._custom_scenarios.pop(scenario_id, None) is not None
+
+    def get_scenario(self, scenario_id: str) -> Optional[ScenarioDefinition]:
+        return SCENARIOS.get(scenario_id) or self._custom_scenarios.get(scenario_id)
+
+    def list_all_scenarios(self) -> Dict[str, ScenarioDefinition]:
+        merged = dict(SCENARIOS)
+        merged.update(self._custom_scenarios)
+        return merged
+
+    def list_custom_scenarios(self) -> List[ScenarioDefinition]:
+        return list(self._custom_scenarios.values())
+
     def reset(self, scenario_id: Optional[str] = None, seed: Optional[int] = None) -> LiveStatePacket:
         if self.session_id:
             self.db.end_session(self.session_id)
 
-        if scenario_id and scenario_id in SCENARIOS:
+        if scenario_id and self.get_scenario(scenario_id) is not None:
             self.scenario_id = scenario_id
         if seed is not None:
             self.seed = seed
 
-        scenario = SCENARIOS[self.scenario_id]
+        scenario = self.get_scenario(self.scenario_id) or SCENARIOS["normal_flight"]
+        self.scenario_id = scenario.scenario_id
+        self._severity_overrides = {
+            sf.fault_type: sf.severity_override
+            for sf in scenario.scheduled_faults
+            if sf.severity_override
+        }
         self.session_id = self._new_session_id()
         self.running = False
         self.paused = False
@@ -224,6 +249,18 @@ class SimulationManager:
         diagnostics = self.processor.process(frame)
         pilot_state = self.pilot_monitor.evaluate(self.adapter.get_pilot_signals())
         faults = self.detector.detect(frame, diagnostics, pilot_state)
+        if self._severity_overrides:
+            from app.core.models import FaultSeverity
+            from app.evaluation.runner import EXPECTED_FAULT_CODE
+
+            code_override = {
+                EXPECTED_FAULT_CODE[ft]: sev
+                for ft, sev in self._severity_overrides.items()
+                if ft in EXPECTED_FAULT_CODE and sev in {s.value for s in FaultSeverity}
+            }
+            for f in faults:
+                if f.code in code_override:
+                    f.severity = FaultSeverity(code_override[f.code])
         correlation = self.correlator.correlate(faults, diagnostics)
         prediction = self.predictor.analyze(self.processor.get_history())
         brief = self.decision_support.build_brief(frame, correlation, pilot_state, prediction)
@@ -265,13 +302,14 @@ class SimulationManager:
         return self.get_live_packet()
 
     def get_status(self) -> SimulationStatus:
+        sc = self.get_scenario(self.scenario_id) or SCENARIOS["normal_flight"]
         return SimulationStatus(
             session_id=self.session_id,
             running=self.running,
             paused=self.paused,
             speed_multiplier=self.speed_multiplier,
             scenario_id=self.scenario_id,
-            scenario_name=SCENARIOS[self.scenario_id].name,
+            scenario_name=sc.name,
             seed=self.seed,
             sim_time_sec=self.latest_frame.sim_time_sec,
             simulator_backend=self.adapter.backend_name,

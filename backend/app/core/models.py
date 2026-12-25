@@ -87,10 +87,22 @@ class FaultRelationship(BaseModel):
     is_supported_by_model: bool
 
 
+class AlertGroup(BaseModel):
+    group_id: str
+    root_subsystem: str
+    root_fault_code: Optional[str] = None
+    priority_rank: int = 1
+    priority_score: float = 0.0
+    highest_severity: FaultSeverity = FaultSeverity.LOW
+    summary: str
+    faults: List[ActiveFault] = Field(default_factory=list)
+
+
 class CorrelationReport(BaseModel):
     active_faults: List[ActiveFault] = Field(default_factory=list)
     affected_subsystems: List[str] = Field(default_factory=list)
     relationships: List[FaultRelationship] = Field(default_factory=list)
+    alert_groups: List[AlertGroup] = Field(default_factory=list)
     potential_consequences: List[str] = Field(default_factory=list)
     unknown_information: List[str] = Field(default_factory=list)
     conflicting_telemetry: List[str] = Field(default_factory=list)

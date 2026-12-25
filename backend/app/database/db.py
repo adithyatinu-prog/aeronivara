@@ -242,6 +242,23 @@ class DatabaseRepository:
                 for r in rows
             ]
 
+    def get_session_snapshots(self, session_id: str, limit: int = 300) -> List[Dict[str, Any]]:
+        with self._session_factory() as db:
+            rows = (
+                db.query(TelemetrySnapshotRecord)
+                .filter_by(session_id=session_id)
+                .order_by(TelemetrySnapshotRecord.sim_time_sec, TelemetrySnapshotRecord.id)
+                .limit(limit)
+                .all()
+            )
+            results: List[Dict[str, Any]] = []
+            for r in rows:
+                try:
+                    results.append(json.loads(r.payload_json))
+                except Exception:
+                    continue
+            return results
+
     def export_session_json(self, session_id: str) -> str:
         payload = {
             "session": self.get_session(session_id),

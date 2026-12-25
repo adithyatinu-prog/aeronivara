@@ -12,6 +12,7 @@ from app.core.models import (
     FaultRelationship,
     FaultSeverity,
 )
+from app.correlation.alerts import build_alert_groups
 from app.correlation.graph import SubsystemDependencyGraph
 from app.telemetry.processor import TelemetryDiagnostics
 
@@ -110,6 +111,7 @@ class MultiFaultCorrelationEngine:
             active_faults=faults,
             affected_subsystems=affected_subsystems,
             relationships=relationships,
+            alert_groups=build_alert_groups(faults, relationships),
             potential_consequences=potential_consequences,
             unknown_information=self._build_unknowns(faults, diagnostics),
             conflicting_telemetry=list(diagnostics.conflicting_signals),
