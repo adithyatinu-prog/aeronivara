@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - AERONIVARA_HOST=0.0.0.0
+      - AERONIVARA_PORT=8000
+      - AERONIVARA_CORS_ORIGINS=http://localhost:5173
+    volumes:
+      - aeronivara_data:/app/backend/data
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app/frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app/frontend
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend
+
+volumes:
+  aeronivara_data:
