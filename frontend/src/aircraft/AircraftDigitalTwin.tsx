@@ -263,44 +263,40 @@ export const AircraftDigitalTwin: React.FC<Props> = ({ telemetry, correlation })
   };
 
   return (
-    <div className="panel-surface rounded-lg p-4 flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="bg-white border border-slate-200 flex flex-col">
+      <div className="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold text-slate-900">
-            Aircraft Digital Twin (Illustrative 3D Model)
-          </h3>
-          <p className="text-[11px] text-slate-500">
-            Drag to rotate, scroll to zoom, click any component to inspect live status.
-          </p>
+          <h2 className="text-sm font-semibold text-slate-900">Aircraft model</h2>
+          <p className="text-xs text-slate-500">Drag to rotate, scroll to zoom, click a part to inspect.</p>
         </div>
-        <div className="flex gap-2.5 text-[11px]">
-          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-blue-600" />Normal</span>
-          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-amber-500" />Warn</span>
-          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-red-600" />Abnormal</span>
-          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-slate-400" />Unavail</span>
+        <div className="flex gap-3 text-[11px] text-slate-500">
+          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-600" />Normal</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" />Warn</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-600" />Fault</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-400" />Offline</span>
         </div>
       </div>
 
-      <div ref={mountRef} className="w-full h-64 rounded-md border border-slate-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#f8fafc]" />
+      <div ref={mountRef} className="w-full h-72 overflow-hidden cursor-grab active:cursor-grabbing bg-[#f8fafc]" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs">
+      <div className="px-5 py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="uppercase font-semibold text-slate-700">{selectedPart}:</span>
+          <span className="capitalize font-semibold text-slate-900">{selectedPart}</span>
           <span
-            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
+            className={`font-medium capitalize ${
               selectedStatus === 'normal'
-                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                ? 'text-blue-700'
                 : selectedStatus === 'warning'
-                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                ? 'text-amber-700'
                 : selectedStatus === 'abnormal'
-                ? 'bg-red-50 text-red-700 border-red-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200'
+                ? 'text-red-700'
+                : 'text-slate-500'
             }`}
           >
-            {selectedStatus}
+            ({selectedStatus})
           </span>
         </div>
-        <span className="font-mono-telemetry text-slate-700">{partDetails[selectedPart]}</span>
+        <span className="font-mono-telemetry text-slate-600">{partDetails[selectedPart]}</span>
       </div>
     </div>
   );

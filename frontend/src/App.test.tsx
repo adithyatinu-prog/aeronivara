@@ -113,11 +113,11 @@ describe('AeroNivara Dashboard', () => {
   it('renders AeroNivara header and live telemetry overview', async () => {
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByText('AERONIVARA')).toBeInTheDocument();
+      expect(screen.getByText('AeroNivara')).toBeInTheDocument();
     });
-    expect(screen.getByText('Research Simulation Prototype')).toBeInTheDocument();
+    expect(screen.getByText('Research simulation prototype')).toBeInTheDocument();
     expect(screen.getAllByText(/185 kts/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Evaluation')).toBeInTheDocument();
-    expect(screen.getByText('Guided Demo')).toBeInTheDocument();
+    expect(screen.getAllByText('Evaluation').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Run 3-min walkthrough')).toBeInTheDocument();
   });
 });
