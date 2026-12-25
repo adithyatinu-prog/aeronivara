@@ -1,4 +1,5 @@
 import React from 'react';
+import { DependencyGraphView } from './DependencyGraphView';
 import type { CorrelationReport, DecisionSupportBrief, PilotMonitorState, PredictionReport } from '../types/aeronivara';
 
 interface Props {
@@ -33,6 +34,42 @@ export const EmergencyIntelligencePanel: React.FC<Props> = ({
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
         {decisionSupport.safety_notice}
       </div>
+
+      {/* Priority Alert Grouping (Never Hides Any Active Fault) */}
+      {correlation.alert_groups && correlation.alert_groups.length > 0 && (
+        <div className="panel-surface rounded-lg p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+              Prioritised Alert Groups ({correlation.alert_groups.length} group(s), {correlation.active_faults.length} active fault(s) shown)
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {correlation.alert_groups.map((grp) => (
+              <div key={grp.group_id} className="rounded border border-slate-800 bg-slate-950/70 p-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-100">
+                    P{grp.priority_rank}: {grp.root_fault_code || grp.root_subsystem}
+                  </span>
+                  <span className={`px-1.5 py-0.5 rounded border text-[10px] uppercase ${severityStyle(grp.highest_severity)}`}>
+                    {grp.highest_severity} (score {grp.priority_score})
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-300 mt-1">{grp.summary}</p>
+                <div className="flex flex-wrap gap-1 mt-1.5">
+                  {grp.faults.map((f) => (
+                    <span key={f.fault_id} className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono-telemetry text-slate-200">
+                      {f.code}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Dependency Graph */}
+      <DependencyGraphView correlation={correlation} />
 
       {/* Active Faults & Multi-Fault Correlation */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">

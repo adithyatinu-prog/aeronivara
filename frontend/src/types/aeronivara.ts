@@ -46,10 +46,22 @@ export interface FaultRelationship {
   is_supported_by_model: boolean;
 }
 
+export interface AlertGroup {
+  group_id: string;
+  root_subsystem: string;
+  root_fault_code?: string | null;
+  priority_rank: number;
+  priority_score: number;
+  highest_severity: FaultSeverity;
+  summary: string;
+  faults: ActiveFault[];
+}
+
 export interface CorrelationReport {
   active_faults: ActiveFault[];
   affected_subsystems: string[];
   relationships: FaultRelationship[];
+  alert_groups: AlertGroup[];
   potential_consequences: string[];
   unknown_information: string[];
   conflicting_telemetry: string[];
@@ -142,11 +154,66 @@ export interface LiveStatePacket {
   recent_events: TimelineEvent[];
 }
 
+export interface ScheduledFaultInfo {
+  fault_type: string;
+  trigger_at_sec: number;
+  severity_override?: FaultSeverity | null;
+}
+
 export interface ScenarioInfo {
   scenario_id: string;
   name: string;
   description: string;
-  scheduled_faults: Array<{ fault_type: string; trigger_at_sec: number }>;
+  is_custom?: boolean;
+  scheduled_faults: ScheduledFaultInfo[];
+}
+
+export interface CustomScenarioPayload {
+  scenario_id: string;
+  name: string;
+  description: string;
+  initial_altitude_ft: number;
+  initial_airspeed_kts: number;
+  initial_heading_deg: number;
+  scheduled_faults: ScheduledFaultInfo[];
+}
+
+export interface DependencyGraphData {
+  nodes: Array<{ code: string; subsystem: string }>;
+  edges: Array<{
+    source_code: string;
+    target_code: string;
+    source_subsystem: string;
+    target_subsystem: string;
+    relationship_type: string;
+    confidence: number;
+    explanation: string;
+  }>;
+}
+
+export interface EvaluationScenarioResult {
+  scenario_id: string;
+  scenario_name: string;
+  expected_faults: string[];
+  detected_faults: string[];
+  detection_delays_sec: Record<string, number>;
+  avg_detection_delay_sec: number;
+  false_alarms: string[];
+  missed_faults: string[];
+  passed: boolean;
+}
+
+export interface EvaluationReport {
+  seed: number;
+  duration_sec: number;
+  total_scenarios: number;
+  passed_scenarios: number;
+  mean_detection_delay_sec: number;
+  max_detection_delay_sec: number;
+  total_false_alarms: number;
+  total_missed_faults: number;
+  note: string;
+  scenarios: EvaluationScenarioResult[];
 }
 
 export interface SessionSummary {

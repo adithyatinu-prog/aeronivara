@@ -38,6 +38,7 @@ const mockStatePacket = {
     active_faults: [],
     affected_subsystems: [],
     relationships: [],
+    alert_groups: [],
     potential_consequences: [],
     unknown_information: [],
     conflicting_telemetry: [],
@@ -116,5 +117,7 @@ describe('AeroNivara Dashboard', () => {
     });
     expect(screen.getByText('Research Simulation Prototype')).toBeInTheDocument();
     expect(screen.getAllByText(/185 kts/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Evaluation')).toBeInTheDocument();
+    expect(screen.getByText('Guided Demo')).toBeInTheDocument();
   });
 });

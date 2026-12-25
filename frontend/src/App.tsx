@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
   BookOpen,
   Bot,
   Cpu,
@@ -10,11 +11,14 @@ import {
   RotateCcw,
   ShieldAlert,
   Sliders,
+  Sparkles,
   Wifi,
   WifiOff,
 } from 'lucide-react';
 import { AircraftDigitalTwin } from './aircraft/AircraftDigitalTwin';
 import { AIAssistantPanel } from './assistant/AIAssistantPanel';
+import { EvaluationPanel } from './dashboard/EvaluationPanel';
+import { GuidedDemoBar } from './dashboard/GuidedDemoBar';
 import { KnowledgeBasePanel } from './dashboard/KnowledgeBasePanel';
 import { ScenarioAndHistoryPanel } from './dashboard/ScenarioAndHistoryPanel';
 import { EmergencyIntelligencePanel } from './emergency/EmergencyIntelligencePanel';
@@ -23,7 +27,7 @@ import { api } from './services/api';
 import { TelemetryCharts, type TelemetryPoint } from './telemetry/TelemetryCharts';
 import type { LiveStatePacket, ScenarioInfo } from './types/aeronivara';
 
-type TabId = 'overview' | 'telemetry' | 'intelligence' | 'assistant' | 'scenarios' | 'kb';
+type TabId = 'overview' | 'telemetry' | 'intelligence' | 'assistant' | 'scenarios' | 'evaluation' | 'kb';
 
 export function App() {
   const [packet, setPacket] = useState<LiveStatePacket | null>(null);
@@ -32,7 +36,18 @@ export function App() {
   const [faultCatalog, setFaultCatalog] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showDemo, setShowDemo] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  const loadScenarios = useCallback(() => {
+    api
+      .getScenarios()
+      .then((res) => {
+        setScenarios(res.scenarios);
+        setFaultCatalog(res.fault_catalog);
+      })
+      .catch(() => {});
+  }, []);
 
   const handlePacket = useCallback((next: LiveStatePacket) => {
     setPacket(next);
@@ -63,14 +78,8 @@ export function App() {
       })
       .catch((err) => setApiError(err instanceof Error ? err.message : 'Backend unreachable'));
 
-    api
-      .getScenarios()
-      .then((res) => {
-        setScenarios(res.scenarios);
-        setFaultCatalog(res.fault_catalog);
-      })
-      .catch(() => {});
-  }, [handlePacket]);
+    loadScenarios();
+  }, [handlePacket, loadScenarios]);
 
   if (!packet) {
     return (
@@ -95,6 +104,7 @@ export function App() {
     { id: 'intelligence', label: 'Emergency Intelligence', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
     { id: 'assistant', label: 'AI Assistant', icon: <Bot className="w-3.5 h-3.5" /> },
     { id: 'scenarios', label: 'Scenarios & History', icon: <Sliders className="w-3.5 h-3.5" /> },
+    { id: 'evaluation', label: 'Evaluation', icon: <BarChart3 className="w-3.5 h-3.5" /> },
     { id: 'kb', label: 'Knowledge Base', icon: <BookOpen className="w-3.5 h-3.5" /> },
   ];
 
@@ -168,6 +178,14 @@ export function App() {
               <option value={4}>4.0x</option>
             </select>
 
+            <button
+              type="button"
+              onClick={() => setShowDemo((v) => !v)}
+              className="px-2.5 py-1.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> Guided Demo
+            </button>
+
             <div
               className={`px-2 py-1 rounded border text-[11px] inline-flex items-center gap-1 ${
                 connectionState === 'connected'
@@ -211,6 +229,13 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto p-4 flex flex-col gap-4">
+        {showDemo && (
+          <GuidedDemoBar
+            onStateUpdate={handlePacket}
+            onNavigateTab={setActiveTab}
+            onClose={() => setShowDemo(false)}
+          />
+        )}
         {showOnboarding && (
           <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="text-slate-200">
@@ -373,8 +398,11 @@ export function App() {
             scenarios={scenarios}
             faultCatalog={faultCatalog}
             onStateUpdate={handlePacket}
+            onScenariosChanged={loadScenarios}
           />
         )}
+
+        {activeTab === 'evaluation' && <EvaluationPanel />}
 
         {activeTab === 'kb' && <KnowledgeBasePanel />}
       </main>

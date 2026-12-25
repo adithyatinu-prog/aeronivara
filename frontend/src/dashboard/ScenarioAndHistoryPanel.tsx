@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Play, RotateCcw } from 'lucide-react';
+import { Download, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { api } from '../services/api';
+import { ReplayScrubberPanel } from './ReplayScrubberPanel';
+import { ScenarioBuilderPanel } from './ScenarioBuilderPanel';
 import type { ScenarioInfo, SessionSummary, SimulationStatus } from '../types/aeronivara';
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
   scenarios: ScenarioInfo[];
   faultCatalog: Record<string, string>;
   onStateUpdate: (packet: any) => void;
+  onScenariosChanged: () => void;
 }
 
 export const ScenarioAndHistoryPanel: React.FC<Props> = ({
@@ -15,10 +18,12 @@ export const ScenarioAndHistoryPanel: React.FC<Props> = ({
   scenarios,
   faultCatalog,
   onStateUpdate,
+  onScenariosChanged,
 }) => {
   const [selectedScenario, setSelectedScenario] = useState(status.scenario_id);
   const [seed, setSeed] = useState(status.seed);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
+  const [scrubSessionId, setScrubSessionId] = useState<string | null>(status.session_id);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +53,8 @@ export const ScenarioAndHistoryPanel: React.FC<Props> = ({
   }, [status.session_id]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div className="panel-surface rounded-lg p-3 flex flex-col gap-3 text-xs">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
           Scenario & Fault Injection Control
@@ -170,6 +176,13 @@ export const ScenarioAndHistoryPanel: React.FC<Props> = ({
                 <div className="flex gap-1.5">
                   <button
                     type="button"
+                    onClick={() => setScrubSessionId(s.session_id)}
+                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3 h-3" /> Scrub
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => runAction(() => api.replaySession(s.session_id))}
                     className="px-2 py-0.5 rounded bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 inline-flex items-center gap-1 cursor-pointer"
                   >
@@ -187,12 +200,26 @@ export const ScenarioAndHistoryPanel: React.FC<Props> = ({
                   >
                     <Download className="w-3 h-3" /> CSV
                   </a>
+                  <a
+                    href={api.getExportUrl(s.session_id, 'pdf')}
+                    className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 inline-flex items-center gap-1"
+                  >
+                    <Download className="w-3 h-3" /> PDF
+                  </a>
                 </div>
               </div>
             </div>
           ))}
         </div>
       </div>
+      </div>
+
+      <ReplayScrubberPanel sessionId={scrubSessionId} />
+      <ScenarioBuilderPanel
+        faultCatalog={faultCatalog}
+        onCreatedAndLoaded={onStateUpdate}
+        onScenariosChanged={onScenariosChanged}
+      />
     </div>
   );
 };

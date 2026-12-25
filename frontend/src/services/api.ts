@@ -1,8 +1,29 @@
-import type { KBDocument, LiveStatePacket, ScenarioInfo, SessionSummary, Citation } from '../types/aeronivara';
+import type {
+  Citation,
+  CustomScenarioPayload,
+  DependencyGraphData,
+  EvaluationReport,
+  KBDocument,
+  LiveStatePacket,
+  ScenarioInfo,
+  SessionSummary,
+  TelemetryFrame,
+  TimelineEvent,
+} from '../types/aeronivara';
+
+function getAuthHeaders(): Record<string, string> {
+  try {
+    const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
+    const token = storage && typeof storage.getItem === 'function' ? storage.getItem('aeronivara_api_token') : null;
+    return token ? { 'X-API-Token': token } : {};
+  } catch {
+    return {};
+  }
+}
 
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders(), ...(options?.headers || {}) },
     ...options,
   });
   if (!res.ok) {
@@ -62,17 +83,37 @@ export const api = {
     const form = new FormData();
     form.append('file', file);
     form.append('aircraft_model', aircraftModel);
-    const res = await fetch('/api/knowledge-base/upload', { method: 'POST', body: form });
+    const res = await fetch('/api/knowledge-base/upload', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: form,
+    });
     if (!res.ok) {
       throw new Error(await res.text());
     }
     return res.json() as Promise<KBDocument>;
   },
   listSessions: () => requestJson<SessionSummary[]>('/api/sessions'),
+  getSessionSnapshots: (sessionId: string) =>
+    requestJson<{ session: SessionSummary; snapshots: TelemetryFrame[]; timeline: TimelineEvent[] }>(
+      `/api/sessions/${encodeURIComponent(sessionId)}/snapshots`
+    ),
   replaySession: (sessionId: string) =>
     requestJson<LiveStatePacket>(`/api/sessions/${encodeURIComponent(sessionId)}/replay`, {
       method: 'POST',
     }),
-  getExportUrl: (sessionId: string, fmt: 'json' | 'csv') =>
+  createCustomScenario: (payload: CustomScenarioPayload) =>
+    requestJson<CustomScenarioPayload>('/api/scenarios/custom', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  deleteCustomScenario: (scenarioId: string) =>
+    requestJson<{ deleted: string }>(`/api/scenarios/custom/${encodeURIComponent(scenarioId)}`, {
+      method: 'DELETE',
+    }),
+  getDependencyGraph: () => requestJson<DependencyGraphData>('/api/correlation/graph'),
+  runEvaluation: (seed = 42, durationSec = 30) =>
+    requestJson<EvaluationReport>(`/api/evaluation/run?seed=${seed}&duration_sec=${durationSec}`),
+  getExportUrl: (sessionId: string, fmt: 'json' | 'csv' | 'pdf') =>
     `/api/sessions/${encodeURIComponent(sessionId)}/export?fmt=${fmt}`,
 };
