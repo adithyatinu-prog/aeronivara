@@ -51,10 +51,30 @@ flowchart LR
    - Scenario 7: Multiple Simultaneous Failures (staggered timeline)
    - Scenario 8: Sensor Failure & Airspeed Disagreement
    - Scenario 9: High Pilot Workload
-2. **Multi-Fault Correlation Engine**: Evaluates pairwise fault relationships using an explicit dependency graph (`supported_dependency`, `possible_cascade`), and marks unsupported pairs as `unknown` without inventing causal chains. See [MULTI_FAULT_INTELLIGENCE.md](documentation/MULTI_FAULT_INTELLIGENCE.md).
-3. **Interactive 3D Aircraft Digital Twin**: Three.js aircraft model responding live to pitch/roll and subsystem health states, with click-to-inspect component status.
-4. **Grounded AI Explanation Assistant**: Answers operator questions using live telemetry, fault correlation, timeline events, and page-cited knowledge-base passages—using deterministic grounded reasoning by default or optional local Ollama.
-5. **Session History, Replay & Export**: Persists sessions, faults, and timeline events in SQLite; supports deterministic scenario replay and JSON/CSV export.
+2. **Multi-Fault Correlation Engine & Interactive Dependency Graph**: Evaluates pairwise fault relationships using an explicit dependency graph (`supported_dependency`, `possible_cascade`), and marks unsupported pairs as `unknown` without inventing causal chains. See [MULTI_FAULT_INTELLIGENCE.md](documentation/MULTI_FAULT_INTELLIGENCE.md).
+3. **Alert Prioritisation & Grouping**: Groups downstream alerts under supported root-cause faults to reduce alert flood without hiding any active fault.
+4. **Interactive 3D Aircraft Digital Twin**: Three.js aircraft model responding live to pitch/roll and subsystem health states, with click-to-inspect component status.
+5. **Grounded AI Explanation Assistant**: Answers operator questions using live telemetry, fault correlation, timeline events, and page-cited knowledge-base passages—using deterministic grounded reasoning by default or optional local Ollama.
+6. **Replay Scrubber, Scenario Builder & PDF Reports**: Persists sessions, faults, and timeline events in SQLite; supports frame-by-frame timeline scrubbing, custom JSON-validated scenarios, and JSON/CSV/PDF after-action exports.
+7. **Evaluation Page**: Measures detection delay, false alarms, and missed faults across the project's own scripted simulation scenarios. **Note:** These evaluation results are generated from AeroNivara's own deterministic scripted scenarios and are **not** real-world aviation accuracy metrics.
+
+---
+
+## Screenshots
+Capture and place screenshots in `documentation/screenshots/`:
+- `documentation/screenshots/01-dashboard-overview.png` — Main dashboard overview with live telemetry and 3D digital twin
+- `documentation/screenshots/02-multiple-failures.png` — Scenario 7 (Multiple Simultaneous Failures) active
+- `documentation/screenshots/03-dependency-graph.png` — Interactive fault dependency graph with edge rule detail
+- `documentation/screenshots/04-evaluation-page.png` — Scripted scenario evaluation metrics table
+- `documentation/screenshots/05-after-action-pdf.png` — Exported after-action PDF report
+
+<!-- Uncomment after saving the PNGs above:
+![Dashboard Overview](documentation/screenshots/01-dashboard-overview.png)
+![Multiple Simultaneous Failures](documentation/screenshots/02-multiple-failures.png)
+![Interactive Dependency Graph](documentation/screenshots/03-dependency-graph.png)
+![Evaluation Page](documentation/screenshots/04-evaluation-page.png)
+![After-Action PDF Report](documentation/screenshots/05-after-action-pdf.png)
+-->
 
 ---
 
