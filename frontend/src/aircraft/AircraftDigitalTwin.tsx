@@ -10,11 +10,11 @@ interface Props {
 type SubsystemKey = 'airframe' | 'engine' | 'electrical' | 'hydraulic' | 'navigation' | 'cabin';
 
 const STATUS_COLORS: Record<ParameterStatus, number> = {
-  normal: 0x38bdf8,
-  warning: 0xf59e0b,
-  abnormal: 0xef4444,
+  normal: 0x2563eb,
+  warning: 0xd97706,
+  abnormal: 0xdc2626,
   unavailable: 0x94a3b8,
-  unknown: 0xa855f7,
+  unknown: 0x7c3aed,
 };
 
 function getSubsystemStatus(key: SubsystemKey, telemetry: TelemetryFrame, correlation: CorrelationReport): ParameterStatus {
@@ -59,7 +59,7 @@ export const AircraftDigitalTwin: React.FC<Props> = ({ telemetry, correlation })
     const height = container.clientHeight || 300;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x060b14);
+    scene.background = new THREE.Color(0xf8fafc);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(5.2, 3.1, 6.2);
@@ -76,12 +76,12 @@ export const AircraftDigitalTwin: React.FC<Props> = ({ telemetry, correlation })
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const grid = new THREE.GridHelper(16, 16, 0x1e293b, 0x0f172a);
+    const grid = new THREE.GridHelper(16, 16, 0xcbd5e1, 0xe2e8f0);
     grid.position.y = -1.6;
     scene.add(grid);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.1);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
     dirLight.position.set(5, 8, 5);
     scene.add(dirLight);
 
@@ -263,44 +263,44 @@ export const AircraftDigitalTwin: React.FC<Props> = ({ telemetry, correlation })
   };
 
   return (
-    <div className="panel-surface rounded-lg p-3 flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+    <div className="panel-surface rounded-lg p-4 flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          <h3 className="text-xs font-semibold text-slate-900">
             Aircraft Digital Twin (Illustrative 3D Model)
           </h3>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Drag to rotate, scroll to zoom, click any component to inspect live status.
           </p>
         </div>
-        <div className="flex gap-2 text-[11px]">
-          <span className="inline-flex items-center gap-1 text-cyan-300"><span className="w-2 h-2 rounded-full bg-cyan-400" />Normal</span>
-          <span className="inline-flex items-center gap-1 text-amber-300"><span className="w-2 h-2 rounded-full bg-amber-400" />Warn</span>
-          <span className="inline-flex items-center gap-1 text-red-300"><span className="w-2 h-2 rounded-full bg-red-500" />Abnormal</span>
-          <span className="inline-flex items-center gap-1 text-slate-400"><span className="w-2 h-2 rounded-full bg-slate-400" />Unavail</span>
+        <div className="flex gap-2.5 text-[11px]">
+          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-blue-600" />Normal</span>
+          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-amber-500" />Warn</span>
+          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-red-600" />Abnormal</span>
+          <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-2 h-2 rounded-full bg-slate-400" />Unavail</span>
         </div>
       </div>
 
-      <div ref={mountRef} className="w-full h-64 rounded border border-slate-800 overflow-hidden cursor-grab active:cursor-grabbing" />
+      <div ref={mountRef} className="w-full h-64 rounded-md border border-slate-200 overflow-hidden cursor-grab active:cursor-grabbing bg-[#f8fafc]" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="uppercase font-semibold text-slate-300">{selectedPart}:</span>
+          <span className="uppercase font-semibold text-slate-700">{selectedPart}:</span>
           <span
-            className={`px-1.5 py-0.5 rounded text-[11px] font-medium uppercase ${
+            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
               selectedStatus === 'normal'
-                ? 'bg-cyan-500/15 text-cyan-300'
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
                 : selectedStatus === 'warning'
-                ? 'bg-amber-500/15 text-amber-300'
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
                 : selectedStatus === 'abnormal'
-                ? 'bg-red-500/15 text-red-300'
-                : 'bg-slate-700 text-slate-300'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200'
             }`}
           >
             {selectedStatus}
           </span>
         </div>
-        <span className="font-mono-telemetry text-slate-300">{partDetails[selectedPart]}</span>
+        <span className="font-mono-telemetry text-slate-700">{partDetails[selectedPart]}</span>
       </div>
     </div>
   );

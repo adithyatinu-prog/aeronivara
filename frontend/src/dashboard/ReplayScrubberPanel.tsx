@@ -58,7 +58,7 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
 
   if (!sessionId) {
     return (
-      <div className="panel-surface rounded-lg p-3 text-xs text-slate-400">
+      <div className="panel-surface rounded-lg p-4 text-xs text-slate-500">
         Select a session in History above to open the Replay Timeline Scrubber.
       </div>
     );
@@ -67,13 +67,11 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
   const current = snapshots[index];
 
   return (
-    <div className="panel-surface rounded-lg p-3 flex flex-col gap-3 text-xs">
+    <div className="panel-surface rounded-lg p-4 flex flex-col gap-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
-            Session Replay Scrubber
-          </h4>
-          <p className="text-[11px] text-slate-400">
+          <h4 className="text-xs font-semibold text-slate-900">Session Replay Scrubber</h4>
+          <p className="text-[11px] text-slate-500">
             {session ? `${session.scenario_name} (${session.session_id}, seed=${session.seed})` : sessionId}
           </p>
         </div>
@@ -82,12 +80,12 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
             type="button"
             disabled={snapshots.length <= 1}
             onClick={() => setPlaying((p) => !p)}
-            className="px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white text-[11px] inline-flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-[11px] inline-flex items-center gap-1 cursor-pointer"
           >
             {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             {playing ? 'Pause' : 'Play'}
           </button>
-          <span className="font-mono-telemetry text-slate-300 text-[11px]">
+          <span className="font-mono-telemetry text-slate-600 text-[11px]">
             {snapshots.length > 0
               ? `Frame ${index + 1}/${snapshots.length} (t=${current?.sim_time_sec.toFixed(1)}s)`
               : '0 recorded frames'}
@@ -107,26 +105,26 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
               setPlaying(false);
               setIndex(Number(e.target.value));
             }}
-            className="w-full accent-cyan-500 cursor-pointer"
+            className="w-full accent-blue-600 cursor-pointer"
           />
 
           {current && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-telemetry">
-              <div className="bg-slate-950/70 border border-slate-800 rounded p-2">
-                <div className="text-[10px] text-slate-400">Altitude</div>
-                <div>{current.parameters.altitude_ft?.value ?? '--'} ft</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-md p-2">
+                <div className="text-[10px] text-slate-500">Altitude</div>
+                <div className="text-slate-900 font-semibold">{current.parameters.altitude_ft?.value ?? '--'} ft</div>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800 rounded p-2">
-                <div className="text-[10px] text-slate-400">Airspeed</div>
-                <div>{current.parameters.airspeed_kts?.value ?? '--'} kts</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-md p-2">
+                <div className="text-[10px] text-slate-500">Airspeed</div>
+                <div className="text-slate-900 font-semibold">{current.parameters.airspeed_kts?.value ?? '--'} kts</div>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800 rounded p-2">
-                <div className="text-[10px] text-slate-400">Engine ITT</div>
-                <div>{current.parameters.engine_temp_c?.value ?? '--'} C</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-md p-2">
+                <div className="text-[10px] text-slate-500">Engine ITT</div>
+                <div className="text-slate-900 font-semibold">{current.parameters.engine_temp_c?.value ?? '--'} °C</div>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800 rounded p-2">
-                <div className="text-[10px] text-slate-400">Bus / Hyd</div>
-                <div>
+              <div className="bg-slate-50 border border-slate-200 rounded-md p-2">
+                <div className="text-[10px] text-slate-500">Bus / Hyd</div>
+                <div className="text-slate-900 font-semibold">
                   {current.parameters.bus_voltage_v?.value ?? '--'}V /{' '}
                   {current.parameters.hydraulic_pressure_psi?.value ?? '--'}psi
                 </div>
@@ -136,14 +134,14 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
 
           {timeline.length > 0 && (
             <div className="space-y-1">
-              <div className="text-[11px] uppercase font-semibold text-slate-400">Jump to Event</div>
+              <div className="text-[11px] font-semibold text-slate-500">Jump to Event</div>
               <div className="flex flex-wrap gap-1.5">
                 {timeline.slice(0, 12).map((ev) => (
                   <button
                     key={ev.event_id}
                     type="button"
                     onClick={() => jumpToTime(ev.sim_time_sec)}
-                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-200 cursor-pointer"
+                    className="px-2 py-0.5 rounded-md bg-white hover:bg-blue-50 border border-slate-200 text-[10px] text-slate-700 hover:text-blue-700 cursor-pointer"
                   >
                     t={ev.sim_time_sec.toFixed(1)}s: {ev.title}
                   </button>
@@ -153,7 +151,7 @@ export const ReplayScrubberPanel: React.FC<Props> = ({ sessionId }) => {
           )}
         </>
       ) : (
-        <div className="text-slate-400 border border-dashed border-slate-800 rounded p-3 text-center">
+        <div className="text-slate-500 border border-dashed border-slate-200 rounded-md p-4 text-center">
           No telemetry snapshots recorded for this session yet. Start the simulation to record frames.
         </div>
       )}

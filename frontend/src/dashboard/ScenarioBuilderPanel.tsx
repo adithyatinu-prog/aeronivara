@@ -87,13 +87,13 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
   };
 
   return (
-    <div className="panel-surface rounded-lg p-3 flex flex-col gap-3 text-xs">
+    <div className="panel-surface rounded-lg p-4 flex flex-col gap-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          <h3 className="text-xs font-semibold text-slate-900">
             Custom Scenario Builder (JSON Validated)
           </h3>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Configure faults, onset times, and severity overrides. Save/load validated JSON.
           </p>
         </div>
@@ -101,11 +101,11 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] inline-flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] inline-flex items-center gap-1 cursor-pointer"
           >
             <Download className="w-3 h-3" /> Export JSON
           </button>
-          <label className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] inline-flex items-center gap-1 cursor-pointer">
+          <label className="px-2.5 py-1 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] inline-flex items-center gap-1 cursor-pointer">
             <Upload className="w-3 h-3" /> Import JSON
             <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
           </label>
@@ -114,34 +114,34 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
-          <label className="text-[11px] text-slate-400 block mb-1">Scenario ID (a-z, 0-9, _)</label>
+          <label className="text-[11px] text-slate-500 block mb-1">Scenario ID (a-z, 0-9, _)</label>
           <input
             type="text"
             value={scenarioId}
             onChange={(e) => setScenarioId(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 font-mono-telemetry text-slate-100"
+            className="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 font-mono-telemetry text-slate-900"
           />
         </div>
         <div>
-          <label className="text-[11px] text-slate-400 block mb-1">Scenario Name</label>
+          <label className="text-[11px] text-slate-500 block mb-1">Scenario Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-100"
+            className="w-full bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-slate-900"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
         {faults.map((f, idx) => (
-          <div key={idx} className="grid grid-cols-12 gap-1.5 items-center bg-slate-950/70 border border-slate-800 rounded p-1.5">
+          <div key={idx} className="grid grid-cols-12 gap-1.5 items-center bg-slate-50 border border-slate-200 rounded-md p-1.5">
             <select
               value={f.fault_type}
               onChange={(e) =>
                 setFaults((prev) => prev.map((r, i) => (i === idx ? { ...r, fault_type: e.target.value } : r)))
               }
-              className="col-span-6 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px]"
+              className="col-span-6 bg-white border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900"
             >
               {catalogKeys.map((k) => (
                 <option key={k} value={k}>
@@ -160,7 +160,7 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
                   prev.map((r, i) => (i === idx ? { ...r, trigger_at_sec: Number(e.target.value) || 0 } : r))
                 )
               }
-              className="col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono-telemetry text-[11px]"
+              className="col-span-2 bg-white border border-slate-300 rounded px-2 py-1 font-mono-telemetry text-[11px] text-slate-900"
               title="Trigger time (seconds)"
             />
             <select
@@ -172,7 +172,7 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
                   )
                 )
               }
-              className="col-span-3 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[11px]"
+              className="col-span-3 bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px] text-slate-900"
             >
               <option value="low">low</option>
               <option value="moderate">moderate</option>
@@ -182,7 +182,7 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setFaults((prev) => prev.filter((_, i) => i !== idx))}
-              className="col-span-1 text-slate-400 hover:text-red-400 flex justify-center cursor-pointer"
+              className="col-span-1 text-slate-400 hover:text-red-600 flex justify-center cursor-pointer"
               aria-label="Remove fault"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -195,21 +195,21 @@ export const ScenarioBuilderPanel: React.FC<Props> = ({
         <button
           type="button"
           onClick={addRow}
-          className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 inline-flex items-center gap-1 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" /> Add Fault
         </button>
         <button
           type="button"
           onClick={handleSaveAndLoad}
-          className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-medium cursor-pointer"
+          className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium cursor-pointer"
         >
           Save & Load Scenario
         </button>
       </div>
 
-      {statusMsg && <div className="text-[11px] text-cyan-300">{statusMsg}</div>}
-      {errorMsg && <div className="text-[11px] text-red-300">{errorMsg}</div>}
+      {statusMsg && <div className="text-[11px] text-blue-700 font-medium">{statusMsg}</div>}
+      {errorMsg && <div className="text-[11px] text-red-700 font-medium">{errorMsg}</div>}
     </div>
   );
 };

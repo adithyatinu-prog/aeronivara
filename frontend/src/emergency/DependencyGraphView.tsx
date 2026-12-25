@@ -38,44 +38,44 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
     : undefined;
 
   return (
-    <div className="panel-surface rounded-lg p-3 flex flex-col gap-3">
+    <div className="panel-surface rounded-lg p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          <h3 className="text-xs font-semibold text-slate-900">
             Interactive Fault Dependency Graph
           </h3>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Click any edge to inspect the explicit rule, confidence, and live evidence.
           </p>
         </div>
-        <div className="flex gap-3 text-[11px]">
-          <span className="inline-flex items-center gap-1 text-red-300">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500" />Active Fault
+        <div className="flex gap-3 text-[11px] text-slate-600">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600" />Active Fault
           </span>
-          <span className="inline-flex items-center gap-1 text-cyan-300">
-            <span className="w-3 h-0.5 bg-cyan-400 inline-block" />Supported Link
+          <span className="inline-flex items-center gap-1">
+            <span className="w-3 h-0.5 bg-blue-600 inline-block" />Supported Link
           </span>
-          <span className="inline-flex items-center gap-1 text-amber-300">
-            <span className="w-3 h-0.5 bg-amber-400 inline-block" />Possible Cascade
+          <span className="inline-flex items-center gap-1">
+            <span className="w-3 h-0.5 bg-amber-600 inline-block" />Possible Cascade
           </span>
         </div>
       </div>
 
       {!graph ? (
-        <div className="text-xs text-slate-400 py-6 text-center">Loading dependency graph...</div>
+        <div className="text-xs text-slate-500 py-6 text-center">Loading dependency graph...</div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 items-start">
-          <div className="xl:col-span-2 bg-slate-950/70 border border-slate-800 rounded p-2 overflow-x-auto">
+          <div className="xl:col-span-2 bg-slate-50 border border-slate-200 rounded-md p-2 overflow-x-auto">
             <svg viewBox="0 0 640 230" className="w-full min-w-[520px] h-56" role="img" aria-label="Fault dependency graph">
               <defs>
-                <marker id="arrow-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#38bdf8" />
+                <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon points="0 0, 8 3, 0 6" fill="#2563eb" />
                 </marker>
                 <marker id="arrow-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#f59e0b" />
+                  <polygon points="0 0, 8 3, 0 6" fill="#d97706" />
                 </marker>
                 <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                  <polygon points="0 0, 8 3, 0 6" fill="#ef4444" />
+                  <polygon points="0 0, 8 3, 0 6" fill="#dc2626" />
                 </marker>
               </defs>
 
@@ -86,14 +86,14 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
                 const bothActive = activeCodes.has(edge.source_code) && activeCodes.has(edge.target_code);
                 const isSelected = idx === selectedEdgeIdx;
                 const stroke = bothActive
-                  ? '#ef4444'
+                  ? '#dc2626'
                   : edge.relationship_type === 'supported_dependency'
-                  ? '#38bdf8'
-                  : '#f59e0b';
+                  ? '#2563eb'
+                  : '#d97706';
                 const marker = bothActive
                   ? 'url(#arrow-red)'
                   : edge.relationship_type === 'supported_dependency'
-                  ? 'url(#arrow-cyan)'
+                  ? 'url(#arrow-blue)'
                   : 'url(#arrow-amber)';
 
                 return (
@@ -102,14 +102,7 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
                     onClick={() => setSelectedEdgeIdx(idx)}
                     className="cursor-pointer"
                   >
-                    <line
-                      x1={src.x}
-                      y1={src.y}
-                      x2={dst.x}
-                      y2={dst.y}
-                      stroke="transparent"
-                      strokeWidth={14}
-                    />
+                    <line x1={src.x} y1={src.y} x2={dst.x} y2={dst.y} stroke="transparent" strokeWidth={14} />
                     <line
                       x1={src.x}
                       y1={src.y}
@@ -118,7 +111,7 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
                       stroke={stroke}
                       strokeWidth={isSelected ? 3.5 : bothActive ? 2.8 : 1.8}
                       strokeDasharray={edge.relationship_type === 'possible_cascade' ? '5 4' : undefined}
-                      opacity={isSelected || bothActive ? 1 : 0.65}
+                      opacity={isSelected || bothActive ? 1 : 0.6}
                       markerEnd={marker}
                     />
                   </g>
@@ -135,8 +128,8 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
                       width={148}
                       height={32}
                       rx={6}
-                      fill={isActive ? 'rgba(239,68,68,0.22)' : '#0f172a'}
-                      stroke={isActive ? '#ef4444' : '#334155'}
+                      fill={isActive ? '#fef2f2' : '#ffffff'}
+                      stroke={isActive ? '#dc2626' : '#cbd5e1'}
                       strokeWidth={isActive ? 2 : 1.2}
                     />
                     <text
@@ -145,7 +138,7 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
                       textAnchor="middle"
                       fontSize={9.5}
                       fontFamily="ui-monospace, monospace"
-                      fill={isActive ? '#fecaca' : '#cbd5e1'}
+                      fill={isActive ? '#991b1b' : '#1e293b'}
                     >
                       {pos.label}
                     </text>
@@ -155,32 +148,30 @@ export const DependencyGraphView: React.FC<Props> = ({ correlation }) => {
             </svg>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800 rounded p-3 text-xs space-y-2">
-            <div className="text-[11px] uppercase font-semibold text-cyan-400">
-              Selected Rule Detail
-            </div>
+          <div className="bg-slate-50 border border-slate-200 rounded-md p-3 text-xs space-y-2">
+            <div className="text-[11px] font-semibold text-blue-700">Selected Rule Detail</div>
             {selectedEdge ? (
               <>
-                <div className="font-mono-telemetry text-slate-100 font-semibold">
+                <div className="font-mono-telemetry text-slate-900 font-semibold">
                   {selectedEdge.source_code} → {selectedEdge.target_code}
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-[10px] uppercase">
-                  <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                  <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-medium">
                     {selectedEdge.relationship_type}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                  <span className="px-1.5 py-0.5 rounded bg-white text-slate-600 border border-slate-200 font-medium">
                     Confidence: {Math.round(selectedEdge.confidence * 100)}%
                   </span>
                 </div>
-                <p className="text-slate-300 leading-relaxed">{selectedEdge.explanation}</p>
-                <div className="pt-2 border-t border-slate-800">
-                  <div className="text-[10px] uppercase text-slate-400 mb-1">Live Status</div>
+                <p className="text-slate-700 leading-relaxed">{selectedEdge.explanation}</p>
+                <div className="pt-2 border-t border-slate-200">
+                  <div className="text-[10px] uppercase text-slate-500 mb-1">Live Status</div>
                   {liveRelationship ? (
-                    <div className="text-red-300">
+                    <div className="text-red-700 font-medium">
                       Both faults are currently active in this simulation session.
                     </div>
                   ) : (
-                    <div className="text-slate-400">
+                    <div className="text-slate-500">
                       Rule not simultaneously triggered in current state.
                     </div>
                   )}

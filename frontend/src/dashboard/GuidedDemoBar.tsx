@@ -14,7 +14,7 @@ const DEMO_STEPS: Array<{ timeLabel: string; title: string; detail: string; tab:
   {
     timeLabel: '0:00',
     title: 'Nominal Cruise & Baseline',
-    detail: 'Scenario 7 (Multiple Simultaneous Failures) initialized at 12,000 ft. Observe normal cyan status on the 3D Digital Twin.',
+    detail: 'Scenario 7 (Multiple Simultaneous Failures) initialized at 12,000 ft. Observe normal blue status on the 3D Digital Twin.',
     tab: 'overview',
   },
   {
@@ -37,8 +37,8 @@ const DEMO_STEPS: Array<{ timeLabel: string; title: string; detail: string; tab:
   },
   {
     timeLabel: '2:15',
-    title: 'Grounded AI Explanation',
-    detail: 'Ask the AI Assistant "Are multiple failures connected?" to see cited, deterministic reasoning with uncertainty notes.',
+    title: 'Grounded Explanation Assistant',
+    detail: 'Ask "Are multiple failures connected?" to see cited, deterministic reasoning with uncertainty notes.',
     tab: 'assistant',
   },
   {
@@ -72,29 +72,29 @@ export const GuidedDemoBar: React.FC<Props> = ({ onStateUpdate, onNavigateTab, o
         onNavigateTab(DEMO_STEPS[next].tab);
         return next;
       });
-    }, 30000); // 6 steps x 30s = 3-minute guided walkthrough
+    }, 30000);
     return () => window.clearInterval(timer);
   }, [started, onNavigateTab]);
 
   const step = DEMO_STEPS[stepIdx];
 
   return (
-    <div className="rounded-lg border border-cyan-500/40 bg-cyan-950/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div className="space-y-0.5 max-w-3xl">
         <div className="flex items-center gap-2">
-          <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono-telemetry text-[10px] font-semibold">
-            DEMO {stepIdx + 1}/{DEMO_STEPS.length} • {step.timeLabel}
+          <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono-telemetry text-[10px] font-semibold">
+            DEMO {stepIdx + 1}/{DEMO_STEPS.length} · {step.timeLabel}
           </span>
-          <span className="font-semibold text-slate-100">{step.title}</span>
+          <span className="font-semibold text-slate-900">{step.title}</span>
         </div>
-        <p className="text-slate-300 text-[11px]">{step.detail}</p>
+        <p className="text-slate-700 text-[11px]">{step.detail}</p>
       </div>
       <div className="flex items-center gap-2">
         {!started ? (
           <button
             type="button"
             onClick={startWalkthrough}
-            className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-medium inline-flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium inline-flex items-center gap-1 cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" /> Start 3-Min Demo
           </button>
@@ -106,7 +106,7 @@ export const GuidedDemoBar: React.FC<Props> = ({ onStateUpdate, onNavigateTab, o
               setStepIdx(next);
               onNavigateTab(DEMO_STEPS[next].tab);
             }}
-            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 inline-flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 inline-flex items-center gap-1 cursor-pointer"
           >
             Next Step <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -115,7 +115,7 @@ export const GuidedDemoBar: React.FC<Props> = ({ onStateUpdate, onNavigateTab, o
           type="button"
           onClick={onClose}
           aria-label="Exit demo mode"
-          className="text-slate-400 hover:text-slate-200 p-1 cursor-pointer"
+          className="text-slate-500 hover:text-slate-900 p-1 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
