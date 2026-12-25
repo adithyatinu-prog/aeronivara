@@ -5,6 +5,7 @@ Never treats generic internet content as approved aviation procedures.
 """
 
 import re
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -87,23 +88,38 @@ class EmergencyKnowledgeBase:
         if ext not in ALLOWED_EXTENSIONS:
             raise ValueError(f"Unsupported file type '{ext}'. Allowed: PDF, TXT, MD.")
 
+        # Content / magic-byte verification
+        if ext == ".pdf":
+            if not content.startswith(b"%PDF-"):
+                raise ValueError("Invalid PDF file signature.")
+        else:
+            if b"\x00" in content[:4096]:
+                raise ValueError("Binary content is not allowed in TXT/MD documents.")
+
         upload_dir = Path(settings.upload_dir).resolve()
         upload_dir.mkdir(parents=True, exist_ok=True)
-        target_path = (upload_dir / safe_name).resolve()
+        stored_name = f"{uuid.uuid4().hex}{ext}"
+        target_path = (upload_dir / stored_name).resolve()
         if not str(target_path).startswith(str(upload_dir)):
             raise ValueError("Invalid upload path.")
 
         target_path.write_bytes(content)
-        return self.ingest_file(target_path, aircraft_model=aircraft_model, source_label=source_label)
+        return self.ingest_file(
+            target_path,
+            aircraft_model=aircraft_model,
+            source_label=source_label,
+            display_name=safe_name,
+        )
 
     def ingest_file(
         self,
         file_path: Path,
         aircraft_model: str = "Research Twin-Turboprop (Synthetic)",
         source_label: str = "Synthetic Research Reference",
+        display_name: Optional[str] = None,
     ) -> DocumentMetadata:
         ext = file_path.suffix.lower()
-        doc_name = file_path.name
+        doc_name = display_name or file_path.name
 
         # Remove previous chunks for this document if re-uploaded
         self._chunks = [c for c in self._chunks if c.document_name != doc_name]
@@ -111,6 +127,11 @@ class EmergencyKnowledgeBase:
         pages: List[tuple[int, str]] = []
         if ext == ".pdf":
             reader = PdfReader(str(file_path))
+            if len(reader.pages) > settings.max_pdf_pages:
+                file_path.unlink(missing_ok=True)
+                raise ValueError(
+                    f"PDF exceeds maximum allowed page count ({settings.max_pdf_pages} pages)."
+                )
             for idx, page in enumerate(reader.pages, start=1):
                 extracted = page.extract_text() or ""
                 if extracted.strip():

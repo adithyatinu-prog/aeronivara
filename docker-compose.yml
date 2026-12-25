@@ -13,7 +13,7 @@ services:
       - aeronivara_data:/app/backend/data
 
   frontend:
-    image: node:22-alpine
+    image: node:22.12.0-alpine
     working_dir: /app/frontend
     ports:
       - "5173:5173"

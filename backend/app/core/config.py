@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     upload_dir: str = str(BASE_DIR / "data" / "uploads")
     chroma_dir: str = str(BASE_DIR / "data" / "chroma_db")
     max_upload_mb: int = 10
+    max_pdf_pages: int = 100
+    max_json_body_bytes: int = 1_048_576  # 1 MB
+    rate_limit_per_min: int = 180
+    api_token: str = ""  # Optional; when set, state-changing & upload endpoints require X-API-Token or Bearer
 
     @property
     def cors_origins_list(self) -> List[str]:
